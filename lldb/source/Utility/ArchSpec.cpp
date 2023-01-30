@@ -522,7 +522,7 @@ static const ArchDefinitionEntry g_elf_arch_entries[] = {
     {ArchSpec::eCore_riscv32,         llvm::ELF::EM_RISCV,      ArchSpec::eRISCVSubType_riscv32}, // riscv32
     {ArchSpec::eCore_riscv64,         llvm::ELF::EM_RISCV,      ArchSpec::eRISCVSubType_riscv64}, // riscv64
     {ArchSpec::eCore_loongarch32,     llvm::ELF::EM_LOONGARCH,  ArchSpec::eLoongArchSubType_loongarch32}, // loongarch32
-    {ArchSpec::eCore_loongarch64,     llvm::ELF::EM_LOONGARCH,  ArchSpec::eLoongArchSubType_loongarch64}, // loongarch64
+    {ArchSpec::eCore_loongarch64,     llvm::ELF::EM_LOONGARCH,  ArchSpec::eLoongArchSubType_loongarch64}, // loongarch6
     AMD_GPU_ARCH_DEF_R600(R600),
     AMD_GPU_ARCH_DEF_R600(R630),
     AMD_GPU_ARCH_DEF_R600(RS880),
@@ -602,6 +602,8 @@ static const ArchDefinitionEntry g_elf_arch_entries[] = {
     AMD_GPU_ARCH_DEF_GCN(GFX13_GENERIC),
     // Any AMDGPU object with no recognized model resolves here.
     {ArchSpec::eCore_amd_gpu_unknown, llvm::ELF::EM_AMDGPU},
+    {ArchSpec::eCore_sbf, llvm::ELF::EM_SBF, ArchSpec::eSBFSubType_sbf}, // sbf
+    {ArchSpec::eCore_sbfv2, llvm::ELF::EM_SBF, ArchSpec::eSBFSubType_sbfv2}, // sbfv2
 };
 // clang-format on
 
