@@ -328,6 +328,9 @@ public:
     eCore_amd_gpu_gcn_GFX11_7_GENERIC,
     eCore_amd_gpu_gcn_GFX13_GENERIC,
     eCore_amd_gpu_unknown,
+    eCore_bpf,
+    eCore_sbf,
+    eCore_sbfv2,
 
     kNumCores,
 
