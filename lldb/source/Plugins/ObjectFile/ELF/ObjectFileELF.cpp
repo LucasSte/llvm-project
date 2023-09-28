@@ -400,7 +400,7 @@ static uint32_t subTypeFromElfHeader(const elf::ELFHeader &header) {
   else if (header.e_machine == llvm::ELF::EM_AMDGPU)
     return AMDGPUVariantFromElfFlags(header);
   else if (header.e_machine == llvm::ELF::EM_BPF)
-    return bpfVariantFromElfFlags(header);
+    return sbfVariantFromElfFlags(header);
   else if (header.e_machine == llvm::ELF::EM_SBF)
     return sbfVariantFromElfFlags(header);
 
