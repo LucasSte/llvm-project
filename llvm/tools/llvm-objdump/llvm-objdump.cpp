@@ -345,8 +345,6 @@ std::string objdump::Prefix;
 uint32_t objdump::PrefixStrip;
 std::vector<std::pair<std::string, std::string>> objdump::SubstitutePaths;
 std::vector<std::string> objdump::SourceDirs;
-static uint64_t OutputAsmVariant;
-static bool HasOutputAsmVariantFlag;
 
 DebugFormat objdump::DbgVariables = DFDisabled;
 DebugFormat objdump::DbgInlinedFunctions = DFDisabled;
