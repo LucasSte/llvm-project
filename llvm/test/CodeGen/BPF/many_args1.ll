@@ -1,4 +1,6 @@
-; RUN: llc -mtriple=bpf -mcpu=v1 < %s | FileCheck %s
+; RUN: not llc -mtriple=bpf -mcpu=v1 < %s 2> %t1
+; RUN: FileCheck %s < %t1
+; CHECK: error: <unknown>:0:0: in function foo i32 (i32, i32, i32): too many args to {{t10|0x[0-f]+}}: i64 = GlobalAddress<ptr @bar> 0
 
 ; Function Attrs: nounwind uwtable
 define i32 @foo(i32 %a, i32 %b, i32 %c) #0 {

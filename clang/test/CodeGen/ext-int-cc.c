@@ -61,6 +61,7 @@ void ParamPassing(_BitInt(128) b, _BitInt(64) c) {}
 // ARM: define{{.*}} arm_aapcscc void @ParamPassing(ptr byval(i128) align 8 %{{.+}}, i64 %{{.+}})
 // LA64: define{{.*}} void @ParamPassing(i128 %{{.+}}, i64 %{{.+}})
 // LA32: define{{.*}} void @ParamPassing(ptr align 16 dead_on_return %{{.+}}, i64 %{{.+}})
+// SBF: define{{.*}} void @ParamPassing(i128 %{{.+}}, i64 %{{.+}})
 
 void ParamPassing2(_BitInt(127) b, _BitInt(63) c) {}
 // LIN64: define{{.*}} void @ParamPassing2(i64 %{{.+}}, i64 %{{.+}}, i64 %{{.+}})
@@ -250,6 +251,7 @@ _BitInt(127) ReturnPassing3(void) { return 0; }
 // ARM: define{{.*}} arm_aapcscc void @ReturnPassing3(ptr dead_on_unwind noalias writable sret
 // LA64: define{{.*}} i127 @ReturnPassing3(
 // LA32: define{{.*}} void @ReturnPassing3(ptr dead_on_unwind noalias writable sret
+// SBF: define{{.*}} i127 @ReturnPassing3(
 
 _BitInt(128) ReturnPassing4(void) { return 0; }
 // LIN64: define{{.*}} i128 @ReturnPassing4(
