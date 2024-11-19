@@ -1785,6 +1785,8 @@ static uint16_t getBitcodeMachineKind(Ctx &ctx, StringRef path,
     return t.isOSIAMCU() ? EM_IAMCU : EM_386;
   case Triple::x86_64:
     return EM_X86_64;
+  case Triple::sbf:
+    return EM_SBF;
   default:
     ErrAlways(ctx) << path
                    << ": could not infer e_machine from bitcode target triple "
