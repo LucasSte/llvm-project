@@ -178,6 +178,7 @@ public:
     SPIRVSubArch_v15,
     SPIRVSubArch_v16,
 
+
     // DXIL sub-arch corresponds to its version.
     DXILSubArch_v1_0,
     DXILSubArch_v1_1,
@@ -276,6 +277,10 @@ public:
     LastAMDGPUSubArch = AMDGPUSubArch1310,
 
     AArch64SubArch_arm64e_x1
+
+    SBFSubArch_v1,
+    SBFSubArch_v2,
+    SBFSubArch_v3,
   };
   enum VendorType {
     UnknownVendor,
