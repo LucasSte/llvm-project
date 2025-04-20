@@ -279,9 +279,11 @@ public:
 
     AArch64SubArch_arm64e_x1
 
+    SBFSubArch_v0,
     SBFSubArch_v1,
     SBFSubArch_v2,
     SBFSubArch_v3,
+    SBFSubArch_v4,
   };
   enum VendorType {
     UnknownVendor,
