@@ -99,12 +99,6 @@ BPFTargetInfo::getTargetBuiltins() const {
 
 bool BPFTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
                                          DiagnosticsEngine &Diags) {
-  // TODO: The SBF back-end now provides the sbf target. Issue deprecation
-  // warning directing use of '-target sbf' instead. Eventually remove the
-  // +solana support from the BPF back-end.
-  if (getTriple().getArch() != llvm::Triple::sbf && HasSolanaFeature)
-    Diags.Report(diag::warn_drv_no_solana_with_bpf);
-
   for (const auto &Feature : Features) {
     if (Feature == "+alu32") {
       HasAlu32 = true;

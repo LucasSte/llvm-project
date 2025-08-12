@@ -31,8 +31,8 @@ fi
 start-group "CMake"
 pip install -q -r "${MONOREPO_ROOT}"/.ci/all_requirements.txt
 
-export CC=C:/clang/clang-msvc/bin/clang-cl.exe
-export CXX=C:/clang/clang-msvc/bin/clang-cl.exe
+export CC=clang
+export CXX=clang++
 export LD=link
 
 # The CMAKE_*_LINKER_FLAGS to disable the manifest come from research

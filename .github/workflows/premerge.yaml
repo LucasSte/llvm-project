@@ -23,56 +23,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  premerge-checks-linux:
-    name: Build and Test Linux${{ (startsWith(matrix.runs-on, 'depot-ubuntu-24.04-arm') && ' AArch64') || '' }}
-    if: >-
-        github.repository_owner == 'llvm' &&
-        (github.event_name != 'pull_request' || github.event.action != 'closed')
-    strategy:
-      fail-fast: false
-      matrix:
-        runs-on:
-          - depot-ubuntu-24.04-arm-16
-          - llvm-premerge-linux-runners
-    runs-on: ${{ matrix.runs-on }}
-    container:
-      # The llvm-premerge agents are already containers and running the
-      # this same image, so we can't use a container for the github action
-      # job.  The depot containers are running on VMs, so we can use a
-      # container.  This helps ensure the build environment is as close
-      # as possible on both the depot runners and the llvm-premerge runners.
-      image: ${{ (startsWith(matrix.runs-on, 'depot-ubuntu-24.04-arm') && format('ghcr.io/{0}/arm64v8/ci-ubuntu-24.04',github.repository_owner) ) || null }}
-      # --privileged is needed to run the lldb tests that disable aslr.
-      # The SCCACHE environment variables are need to be copied from the host
-      # to the container to make sure it is configured correctly to use the
-      # depot cache.
-      options: >-
-         --privileged
-         --env SCCACHE_WEBDAV_ENDPOINT
-         --env SCCACHE_WEBDAV_TOKEN
-    defaults:
-      run:
-        # The run step defaults to using sh as the shell when running in a
-        # container, so make bash the default to ensure consistency between
-        # container and non-container jobs.
-        shell: bash
+  premerge-checks-linux-clang:
+    if: (github.event_name != 'pull_request' || github.event.action != 'closed')
+    runs-on: ubuntu-24.04
     steps:
+      - name: Free up space in Github runner
+        uses: easimon/maximize-build-space@master
+        with:
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          root-reserve-mb: 2048
       - name: Checkout LLVM
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.14
+        with:
+          max-size: "1500M"
+      - name: Print free space
+        run: |
+          echo "Free space:"
+          df -h
       - name: Build and Test
-        timeout-minutes: 120
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           git config --global --add safe.directory '*'
 
           source <(git diff --name-only HEAD~1...HEAD | python3 .ci/compute_projects.py)
 
-          if [[ "${projects_to_build}" == "" ]]; then
+          echo $modified_files
+          echo $modified_dirs
+
+          . ./.ci/compute-projects.sh
+
+          linux_projects="clang lldb"
+          linux_check_targets="check-clang check-lldb"
+          linux_runtimes=""
+          linux_runtime_check_targets=""
+
+          if [[ "${linux_projects}" == "" ]]; then
             echo "No projects to build"
             exit 0
           fi
@@ -83,8 +75,120 @@ jobs:
           echo "Running runtimes checks targets: ${runtimes_check_targets}"
           echo "Running runtimes checks requiring reconfiguring targets: ${runtimes_check_targets_needs_reconfig}"
 
-          export CC=/opt/llvm/bin/clang
-          export CXX=/opt/llvm/bin/clang++
+          export CC=clang
+          export CXX=clang++
+
+          ./.ci/monolithic-linux.sh "$(echo ${linux_projects} | tr ' ' ';')" "$(echo ${linux_check_targets})" "$(echo ${linux_runtimes} | tr ' ' ';')" "$(echo ${linux_runtime_check_targets})"
+
+  premerge-checks-linux-lld:
+    if: (github.event_name != 'pull_request' || github.event.action != 'closed')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Free up space in Github runner
+        uses: easimon/maximize-build-space@master
+        with:
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          root-reserve-mb: 2048
+      - name: Checkout LLVM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.14
+        with:
+          max-size: "1500M"
+      - name: Print free space
+        run: |
+          echo "Free space:"
+          df -h
+      - name: Build and Test
+        run: |
+          git config --global --add safe.directory '*'
+
+          modified_files=$(git diff --name-only HEAD~1...HEAD)
+          modified_dirs=$(echo "$modified_files" | cut -d'/' -f1 | sort -u)
+
+          echo $modified_files
+          echo $modified_dirs
+
+          . ./.ci/compute-projects.sh
+
+          linux_projects="lld"
+          linux_check_targets="check-lld"
+          linux_runtimes=""
+          linux_runtime_check_targets=""
+
+          if [[ "${linux_projects}" == "" ]]; then
+            echo "No projects to build"
+            exit 0
+          fi
+
+          echo "Building projects: ${linux_projects}"
+          echo "Running project checks targets: ${linux_check_targets}"
+          echo "Building runtimes: ${linux_runtimes}"
+          echo "Running runtimes checks targets: ${linux_runtime_check_targets}"
+
+          export CC=clang
+          export CXX=clang++
+
+          ./.ci/monolithic-linux.sh "$(echo ${linux_projects} | tr ' ' ';')" "$(echo ${linux_check_targets})" "$(echo ${linux_runtimes} | tr ' ' ';')" "$(echo ${linux_runtime_check_targets})"
+
+  premerge-checks-linux-llvm:
+    if: (github.event_name != 'pull_request' || github.event.action != 'closed')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Free up space in Github runner
+        uses: easimon/maximize-build-space@master
+        with:
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+          root-reserve-mb: 2048
+      - name: Checkout LLVM
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.14
+        with:
+          max-size: "1500M"
+      - name: Print free space
+        run: |
+          echo "Free space:"
+          df -h
+      - name: Build and Test
+        run: |
+          git config --global --add safe.directory '*'
+
+          modified_files=$(git diff --name-only HEAD~1...HEAD)
+          modified_dirs=$(echo "$modified_files" | cut -d'/' -f1 | sort -u)
+
+          echo $modified_files
+          echo $modified_dirs
+
+          . ./.ci/compute-projects.sh
+
+          linux_projects="llvm"
+          linux_check_targets="check-llvm"
+          linux_runtimes=""
+          linux_runtime_check_targets=""
+
+          if [[ "${linux_projects}" == "" ]]; then
+            echo "No projects to build"
+            exit 0
+          fi
+
+          echo "Building projects: ${linux_projects}"
+          echo "Running project checks targets: ${linux_check_targets}"
+          echo "Building runtimes: ${linux_runtimes}"
+          echo "Running runtimes checks targets: ${linux_runtime_check_targets}"
+
+          export CC=clang
+          export CXX=clang++
 
           # The linux-premerge runners are hosted on GCP and have a different
           # cache setup than the depot runners.
@@ -202,11 +306,7 @@ jobs:
   premerge-check-macos:
     name: MacOS Premerge Checks
     runs-on: macos-14
-    if: >-
-      github.repository_owner == 'llvm' &&
-      (startswith(github.ref_name, 'release/') ||
-       startswith(github.base_ref, 'release/')) &&
-      (github.event_name != 'pull_request' || github.event.action != 'closed')
+    if: (github.event_name != 'pull_request' || github.event.action != 'closed')
     steps:
       - name: Checkout LLVM
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -224,7 +324,24 @@ jobs:
         run: |
           source <(git diff --name-only HEAD~1...HEAD | python3 .ci/compute_projects.py)
 
-          if [[ "${projects_to_build}" == "" ]]; then
+          echo $modified_files
+          echo $modified_dirs
+
+          . ./.ci/compute-projects.sh
+
+          all_projects="clang lld lldb llvm"
+          modified_projects="$(keep-modified-projects ${all_projects})"
+
+          # We have to disable the runtimes builds due to https://github.com/llvm/llvm-project/issues/90568
+          # and the lldb tests depend on libcxx, so we need to skip them.
+          mac_check_targets=$(check-targets ${modified_projects} | sort | uniq | tr '\n' ' ' | sed -e 's/check-lldb //g')
+          mac_projects=$(add-dependencies ${modified_projects} | sort | uniq | tr '\n' ' ')
+
+          mac_runtimes_to_test=$(compute-runtimes-to-test ${modified_projects})
+          mac_runtime_check_targets=$(check-targets ${mac_runtimes_to_test} | sort | uniq | tr '\n' ' ')
+          mac_runtimes=$(echo ${mac_runtimes_to_test} | tr ' ' '\n' | sort | uniq | tr '\n' ' ')
+
+          if [[ "${mac_projects}" == "" ]]; then
             echo "No projects to build"
             exit 0
           fi
