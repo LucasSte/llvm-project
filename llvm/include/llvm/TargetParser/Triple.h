@@ -277,7 +277,7 @@ public:
     FirstAMDGPUSubArch = AMDGPUSubArch6,
     LastAMDGPUSubArch = AMDGPUSubArch1310,
 
-    AArch64SubArch_arm64e_x1
+    AArch64SubArch_arm64e_x1,
 
     SBFSubArch_v0,
     SBFSubArch_v1,

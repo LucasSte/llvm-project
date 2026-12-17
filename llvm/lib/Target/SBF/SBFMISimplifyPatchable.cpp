@@ -240,7 +240,7 @@ void SBFMISimplifyPatchable::processCandidate(MachineRegisterInfo *MRI,
     }
 
     BuildMI(MBB, MI, MI.getDebugLoc(), TII->get(SBF::COPY), DstReg)
-        .addReg(SrcReg, 0, SBF::sub_32);
+        .addReg(SrcReg, {}, SBF::sub_32);
     return;
   }
 

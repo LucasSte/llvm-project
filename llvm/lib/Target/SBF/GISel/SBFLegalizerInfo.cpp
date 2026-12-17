@@ -10,7 +10,6 @@
 //===----------------------------------------------------------------------===//
 
 #include "SBFLegalizerInfo.h"
-#include "llvm/Support/Debug.h"
 
 #define DEBUG_TYPE "SBF-legalinfo"
 
@@ -18,5 +17,4 @@ using namespace llvm;
 using namespace LegalizeActions;
 
 SBFLegalizerInfo::SBFLegalizerInfo(const SBFSubtarget &ST) {
-  getLegacyLegalizerInfo().computeTables();
 }

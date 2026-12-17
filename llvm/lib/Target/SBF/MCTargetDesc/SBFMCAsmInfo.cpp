@@ -17,10 +17,11 @@
 
 using namespace llvm;
 
-SBFMCAsmInfo::SBFMCAsmInfo(const Triple &TT, const MCTargetOptions &Options) {
+SBFMCAsmInfo::SBFMCAsmInfo(const Triple &TT, const MCTargetOptions &Options)
+        : MCAsmInfoELF(Options) {
   assert(AssemblerDialect == 0);
 
-  PrivateGlobalPrefix = ".L";
+  InternalSymbolPrefix = ".L";
   WeakRefDirective = "\t.weak\t";
 
   UsesELFSectionDirectiveForBSS = true;

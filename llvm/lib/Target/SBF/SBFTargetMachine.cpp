@@ -16,7 +16,7 @@
 #include "SBFTargetMachine.h"
 #include "SBFTargetTransformInfo.h"
 #include "TargetInfo/SBFTargetInfo.h"
-#include "llvm/CodeGen/ExpandMemCmp.h"
+#include "llvm/Transforms/Scalar/ExpandMemCmp.h"
 #include "llvm/CodeGen/Passes.h"
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
@@ -119,7 +119,7 @@ void SBFTargetMachine::registerPassBuilderCallbacks(PassBuilder &PB) {
       });
   PB.registerPeepholeEPCallback([=](FunctionPassManager &FPM,
                                     OptimizationLevel Level) {
-    FPM.addPass(ExpandMemCmpPass(*this));
+    FPM.addPass(ExpandMemCmpPass());
     FPM.addPass(InstCombinePass());
     FPM.addPass(SimplifyCFGPass(
         SimplifyCFGOptions().hoistCommonInsts(true).convertSwitchToLookupTable(

@@ -81,7 +81,7 @@ TRIPLE_OS(ChipStar, "chipstar")
 TRIPLE_OS(Firmware, "firmware")
 TRIPLE_OS(QURT, "qurt")
 TRIPLE_OS(H2, "h2")
-TRIPLE_OS(Solana, "solana")
+TRIPLE_OS(SolanaOS, "solana")
 
 #undef TRIPLE_OS
 #undef TRIPLE_OS_ALIAS

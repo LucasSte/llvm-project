@@ -16,6 +16,7 @@
 #include "SBFSubtarget.h"
 #include "llvm/ADT/SmallSet.h"
 #include "llvm/CodeGen/CallingConvLower.h"
+#include "llvm/CodeGen/ISDOpcodes.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
@@ -110,8 +111,8 @@ SBFTargetLowering::SBFTargetLowering(const TargetMachine &TM,
     setOperationAction(ISD::CTPOP, VT, Expand);
     setOperationAction(ISD::CTTZ, VT, Expand);
     setOperationAction(ISD::CTLZ, VT, Expand);
-    setOperationAction(ISD::CTTZ_ZERO_UNDEF, VT, Expand);
-    setOperationAction(ISD::CTLZ_ZERO_UNDEF, VT, Expand);
+    setOperationAction(ISD::CTTZ_ZERO_POISON, VT, Expand);
+    setOperationAction(ISD::CTLZ_ZERO_POISON, VT, Expand);
 
     setOperationAction(ISD::SETCC, VT, Expand);
     setOperationAction(ISD::SELECT, VT, Expand);
@@ -129,8 +130,8 @@ SBFTargetLowering::SBFTargetLowering(const TargetMachine &TM,
     if (!STI.getHasJmp32()) {
       setOperationAction(ISD::CTTZ, MVT::i32, Expand);
       setOperationAction(ISD::CTLZ, MVT::i32, Expand);
-      setOperationAction(ISD::CTTZ_ZERO_UNDEF, MVT::i32, Expand);
-      setOperationAction(ISD::CTLZ_ZERO_UNDEF, MVT::i32, Expand);
+      setOperationAction(ISD::CTTZ_ZERO_POISON, MVT::i32, Expand);
+      setOperationAction(ISD::CTLZ_ZERO_POISON, MVT::i32, Expand);
     }
   }
 
@@ -327,6 +328,7 @@ SDValue SBFTargetLowering::LowerOperation(SDValue Op, SelectionDAG &DAG) const {
 }
 
 // Calling Convention Implementation
+#define GET_CALLING_CONV_IMPL
 #include "SBFGenCallingConv.inc"
 
 SDValue SBFTargetLowering::LowerFormalArguments(
@@ -1213,4 +1215,3 @@ bool SBFTargetLowering::isLegalAddressingMode(const DataLayout &DL,
 MVT::SimpleValueType SBFTargetLowering::getCmpLibcallReturnType() const {
   return MVT::i64;
 }
-
